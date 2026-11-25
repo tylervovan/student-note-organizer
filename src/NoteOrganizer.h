@@ -1,43 +1,105 @@
 #pragma once
 #include <iostream>
 #include <string>
+#include <vector>
 using namespace std; 
 
 class NoteOrganizer
 {
 private:
-    struct Note
+    struct Note 
     {
-        String data; 
-        String noteName; 
-        Note* left;
-        Note* right; 
-    }
+        string noteName; 
+        string data; 
 
-    Note* root; 
+        // Using vectors so multiple files can sit at the same level
+        vector <Note> children; 
+    };
+
+    Note root; // root is a note
+
+    vector <string> currentPath; // Folder names below root. Empty at the root.
+
+    /**
+     * helper for moving one level down your tree. 
+     * You give it the current note and the name you’re looking for. 
+     * It looks through that note’s children vector and returns a pointer to the matching child, 
+     * or nullptr if there’s no match.
+     * 
+     * @param current The note whose direct children will be searched.
+     * @param name The name of the child to look for.
+     * @return A pointer to the matching child, or nullptr if no child matches.
+     */
+    Note* findChild(Note& current, const string& name);
+
+    /**
+     * Destroys file and children recursively
+     * @param current target note
+     * @return Note* for recursion
+     */
+    void destroyNote(Note& current); 
+
+
+    /**
+     * Checks that a name starts with a letter and contains no forbidden characters.
+     * Check for duplicate names in the parent folder before inserting a note.
+     * 
+     * @param name name of interest
+     * @return True if string name is valid, false otherwise
+     */
+    bool validName(const string& name);
+
+    /**
+     * 
+     * @param filePath only string no / 
+     * @return string with /
+     */
+    string filePathHelper(string filePath); 
 
 public:
-    // constructor
-    NoteOrganizer();
-    
-    // copy constructor
+    /**
+     * constructor
+     */
+    NoteOrganizer(); // done
 
-    // destructor
+    /**
+     * overloaded constructor, root has data. 
+     */
+    NoteOrganizer(string name, string newData); // done
+    
+    /**
+     * uses destroyNote to destroy everything
+     */
     ~NoteOrganizer();
 
     // essentially insert
     void newNote(); 
     
+    void newNote(string name, string newData); 
+    
     void findNote(); 
     
-    bool search(int name); 
+    /**
+     * recursive O(n) search
+     * prints location of file name you're searching for or if it doesn't exist
+     * @param name = name you're searching for
+     */
+    void search(const string& name);
 
-    void remove(int name);
+    /**
+     * recursively removes the node and all its children
+     * uses 
+     */
+    void remove(const string& name);
 
     void printAllNotes();
+
+    // Navigation starter 
+    void navigation();
 
     /**
      *  Save notes into a single folder of choosing
      */ 
     void saveAllNotes(); 
+    
 };
