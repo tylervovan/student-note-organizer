@@ -33,21 +33,22 @@ private:
     Note* findChild(Note& current, const string& name);
 
     /**
-     * Destroys file and children recursively
-     * @param current target note
-     * @return Note* for recursion
+     * Removes a direct child. Erasing it also destroys all the notes under it.
+     * @param parent The folder that owns the child.
+     * @param name The name of the child to remove.
      */
-    void destroyNote(Note& current); 
+    void destroyNote(Note& parent, const string& name);
 
 
     /**
+     * Check for empty name
      * Checks that a name starts with a letter and contains no forbidden characters.
      * Check for duplicate names in the parent folder before inserting a note.
      * 
      * @param name name of interest
      * @return True if string name is valid, false otherwise
      */
-    bool validName(const string& name);
+    bool validName(Note& parent, const string& name);
 
     /**
      * 
@@ -68,27 +69,27 @@ public:
     NoteOrganizer(string name, string newData); // done
     
     /**
-     * uses destroyNote to destroy everything
+     * The root and its child vectors handle cleanup automatically.
      */
     ~NoteOrganizer();
 
     // essentially insert
     void newNote(); 
     
-    void newNote(string name, string newData); 
+    void newNote(const string name, string newData); 
     
     void findNote(); 
     
     /**
-     * recursive O(n) search
-     * prints location of file name you're searching for or if it doesn't exist
-     * @param name = name you're searching for
+     * Searches the whole tree and prints the path of each note with a matching name.
+     * Prints a message if no note matches.
+     * @param name The exact name to search for.
      */
     void search(const string& name);
 
     /**
-     * recursively removes the node and all its children
-     * uses 
+     * Removes a named child of the current folder and all its descendants.
+     * Throws if the current folder or the named child cannot be found.
      */
     void remove(const string& name);
 

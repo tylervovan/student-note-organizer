@@ -30,22 +30,7 @@ NoteOrganizer::NoteOrganizer(string name, string newData) : root{name, newData, 
 {
 }
 
-NoteOrganizer::~NoteOrganizer() 
-{
-    destroyNote(root); // learned later that this is redundant since default can handle the destruction just fine, whatever though
-}
-
-void NoteOrganizer::destroyNote(Note& current)
-{
-    for (Note& child : current.children)
-    {
-        destroyNote(child);
-    }
-
-    current.children.clear(); // destroys vector
-}
-
-
+NoteOrganizer::~NoteOrganizer() = default;
 
 NoteOrganizer::Note* NoteOrganizer::findChild(Note& current, const string& name)
 {
@@ -59,20 +44,42 @@ NoteOrganizer::Note* NoteOrganizer::findChild(Note& current, const string& name)
     return nullptr;
 }
 
+NoteOrganizer::Note& NoteOrganizer::currentFolder()
+{
+    Note* current = &root;
+    for (const string& folderName : currentPath)
+    {
+        current = findChild(*current, folderName);
+        if (current == nullptr)
+        {
+            throw runtime_error("Folder not found: " + folderName);
+        }
+    }
+    return *current;
+}
+
 string NoteOrganizer::filePathHelper(string filePath)
 {
     return filePath + "/"; 
 }
 
-bool NoteOrganizer::validName(const string& name)
+bool NoteOrganizer::validName(Note& parent, const string& name)
 {
-    if (name.empty() || !std::isalpha(static_cast<unsigned char>(name.front())))
+    // name can't be empty
+    if (name.empty())
     {
         return false;
     }
 
-    const string invalidChars = "\\/:*?\"<>|"; 
-
+    // first char has to be a letter
+    char firstChar = name.front();
+    if (!(firstChar >= 'A' && firstChar <= 'Z') || (firstChar >= 'a' && firstChar <= 'z'))
+    {
+        return false;
+    }
+    
+    // checking for invalid characters
+    string invalidChars = "\\/:*?\"<>|"; 
     for (char ch : name)
     {
         for (char invalid : invalidChars)
@@ -81,6 +88,15 @@ bool NoteOrganizer::validName(const string& name)
             {
                 return false; 
             }
+        }
+    }
+
+    // checking for duplicates
+    for (Note& child : parent.children)
+    {
+        if (child.noteName == name)
+        {
+            return false; 
         }
     }
     return true;
@@ -99,7 +115,7 @@ void NoteOrganizer::newNote()
         {
             return;
         }
-        if (validName(noteName))
+        if (validName(currentFolder(), noteName))
         {
             break;
         }
@@ -116,9 +132,9 @@ void NoteOrganizer::newNote()
         {
             try
             {
-                newNote(std::move(noteName), std::move(data));
+                newNote(move(noteName), move(data)); // note move writes to the param. 
             }
-            catch (const std::exception& e)
+            catch (const exception& e)
             {
                 cerr << e.what() << '\n';
             }
@@ -130,29 +146,20 @@ void NoteOrganizer::newNote()
 }
 
 // creating a new note
-void NoteOrganizer::newNote(string name, string newData)
+void NoteOrganizer::newNote(const string name, string newData)
 {
-    if (!validName(name)) // check valid name
+    Note& current = currentFolder();
+    if (!validName(current, name)) // check valid name
     {
         throw invalid_argument("Invalid note name.");
     }
 
-    Note* current = &root;
-    for (const string& folderName : currentPath) // Go to current path
-    {
-        current = findChild(*current, folderName); // returns a pointer to the matching child
-        if (current == nullptr)
-        {
-            throw runtime_error("Folder not found: " + folderName);
-        }
-    }
-
-    if (findChild(*current, name) != nullptr)
+    if (findChild(current, name) != nullptr)
     {
         throw invalid_argument("A note named '" + name + "' already exists here.");
     }
 
-    current->children.push_back({move(name), move(newData), {}}); // Add to children under the current note
+    current.children.push_back({move(name), move(newData), {}});
 }
 
 // recursive O(n) search
@@ -164,8 +171,30 @@ void NoteOrganizer::search(const string& name)
 
 void NoteOrganizer::remove(const string& name)
 {
-    // TODO
+    try
+    {
+        destroyNote(currentFolder(), name);
+    }
+    catch(const exception& e)
+    {
+        cerr << e.what() << '\n';
+    }
 }
+
+void NoteOrganizer::destroyNote(Note& parent, const string& name)
+{
+    for (int i = 0; i < parent.children.size(); i++)
+    {
+        if (parent.children[i].noteName == name)
+        {
+            parent.children.erase(parent.children.begin() + i);
+            return;
+        }
+    }
+
+    throw invalid_argument("No note named '" + name + "' in the current folder.");
+}
+
 
 void NoteOrganizer::printAllNotes()
 {
