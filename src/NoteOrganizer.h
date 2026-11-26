@@ -1,7 +1,21 @@
+/*
+ Names: Tyler Vovan
+ Course: CMPR-131 - Fall 2026
+ Date: Nov 25, 2026
+ Assignment: Group Project
+ Project Title: Note Organizer
+
+ Resources/AI Tools Used:
+ Tyler:
+    ChatGPT: 
+        understanding vector library
+            learned default constructor will delete the vector just fine 
+*/
+
 #pragma once
-#include <iostream>
 #include <string>
 #include <vector>
+
 using namespace std; 
 
 class NoteOrganizer
@@ -21,7 +35,7 @@ private:
     vector <string> currentPath; // Folder names below root. Empty at the root.
 
     /**
-     * helper for moving one level down your tree. 
+     * Helper for currentFolder(), validName(), and lookUpNote().
      * You give it the current note and the name you’re looking for. 
      * It looks through that note's childNotes vector and returns a pointer to the matching note,
      * or nullptr if there's no match.
@@ -33,6 +47,7 @@ private:
     Note* findChild(Note& current, const string& name);
 
     /**
+     * Helper for search().
      * Checks this note, then searches its child notes and prints the path for every match.
      * Adds each child note's name to the path before searching it and takes it off on return.
      * @param current The note being checked.
@@ -42,10 +57,30 @@ private:
      */
     bool searchTree(const Note& current, const string& targetName, vector<string>& path) const;
 
+    /**
+     * Helper for newNote(), addNote(), lookUpNote(), and remove().
+     * Follows currentPath from the root. Throws if a folder on the path is missing.
+     * @return A reference to the current folder, or the root when the path is empty.
+     */
     Note& currentFolder();
 
     /**
-     * Helper for remove
+     * Helper for viewNote() and editNote().
+     * Asks for a note name and looks it up in the current folder.
+     * @return A pointer to the note, or nullptr if input ends or there is no match.
+     */
+    Note* lookUpNote();
+
+    /**
+     * Helper for newNote() and editNote().
+     * Reads one line at a time and keeps blank lines.
+     * @param data The string to append the note text to.
+     * @return True when the user types /q on its own line, false if input ends first.
+     */
+    bool readNoteBody(string& data);
+
+    /**
+     * Helper for remove().
      * Erases a child note from childNotes and destroys all notes under it.
      * @param parent The folder that contains the child note.
      * @param name The name of the child note to remove.
@@ -54,26 +89,21 @@ private:
 
 
     /**
+     * Helper for newNote() and addNote().
      * Check for empty name
      * Checks that a name starts with a letter and contains no forbidden characters.
      * Check for duplicate names in the parent folder before inserting a note.
      * 
-     * @param name name of interest
+     * @param parent The folder used to check for duplicate names.
+     * @param name The proposed note name.
      * @return True if string name is valid, false otherwise
      */
     bool validName(Note& parent, const string& name);
 
     /**
-     * 
+     * Helper for navigation().
      */
     void navHelper(); 
-
-    /**
-     * 
-     * @param filePath only string no / 
-     * @return string with /
-     */
-    string filePathHelper(string filePath); 
 
 public:
     /**
@@ -91,12 +121,30 @@ public:
      */
     ~NoteOrganizer();
 
-    // essentially insert
+    /**
+     * Creates a new note at your current location
+     */
     void newNote(); 
+
+    /**
+     * Helper for newNote().
+     * Adds a note with the given name and text to the current folder.
+     * @param name The name of the note to add.
+     * @param newData The text to store in the note.
+     * @throws invalid_argument If the name is invalid or already used in this folder.
+     * @throws runtime_error If the current folder cannot be found.
+     */
+    void addNote(const string name, string newData);
     
-    void newNote(const string name, string newData); 
-    
-    void findNote(); 
+    /**
+     * Shows the text of a note in the current folder.
+     */
+    void viewNote();
+
+    /**
+     * Replaces the text of a note in the current folder.
+     */
+    void editNote();
     
     /**
      * Searches the whole tree and prints the path of each note with a matching name.
@@ -113,10 +161,4 @@ public:
 
     // Navigation starter 
     void navigation();
-
-    /**
-     *  Save notes into a single folder of choosing
-     */ 
-    void saveAllNotes(); 
-    
 };
