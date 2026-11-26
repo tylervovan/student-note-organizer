@@ -43,6 +43,7 @@ private:
      * @param current The note whose child notes will be searched.
      * @param name The name of the child note to look for.
      * @return A pointer to the matching note, or nullptr if there is no match.
+     * @author Tyler Vovan
      */
     Note* findChild(Note& current, const string& name);
 
@@ -54,6 +55,7 @@ private:
      * @param targetName The exact name to look for.
      * @param path The names from just below the root through current. Empty at the root.
      * @return True if current or any of its descendants match, false otherwise.
+     * @author Tyler Vovan
      */
     bool searchTree(const Note& current, const string& targetName, vector<string>& path) const;
 
@@ -61,6 +63,7 @@ private:
      * Helper for newNote(), addNote(), lookUpNote(), and remove().
      * Follows currentPath from the root. Throws if a folder on the path is missing.
      * @return A reference to the current folder, or the root when the path is empty.
+     * @author Tyler Vovan
      */
     Note& currentFolder();
 
@@ -68,6 +71,7 @@ private:
      * Helper for viewNote() and editNote().
      * Asks for a note name and looks it up in the current folder.
      * @return A pointer to the note, or nullptr if input ends or there is no match.
+     * @author Tyler Vovan
      */
     Note* lookUpNote();
 
@@ -76,6 +80,7 @@ private:
      * Reads one line at a time and keeps blank lines.
      * @param data The string to append the note text to.
      * @return True when the user types /q on its own line, false if input ends first.
+     * @author Tyler Vovan
      */
     bool readNoteBody(string& data);
 
@@ -84,6 +89,7 @@ private:
      * Erases a child note from childNotes and destroys all notes under it.
      * @param parent The folder that contains the child note.
      * @param name The name of the child note to remove.
+     * @author Tyler Vovan
      */
     void destroyNote(Note& parent, const string& name);
 
@@ -97,6 +103,7 @@ private:
      * @param parent The folder used to check for duplicate names.
      * @param name The proposed note name.
      * @return True if string name is valid, false otherwise
+     * @author Tyler Vovan
      */
     bool validName(Note& parent, const string& name);
 
@@ -108,21 +115,25 @@ private:
 public:
     /**
      * constructor
+     * @author Tyler Vovan
      */
     NoteOrganizer(); // done
 
     /**
      * overloaded constructor, root has data. 
+     * @author Tyler Vovan
      */
     NoteOrganizer(string name, string newData); // done
     
     /**
      * The root and its childNotes vectors handle cleanup automatically.
+     * @author Tyler Vovan
      */
     ~NoteOrganizer();
 
     /**
      * Creates a new note at your current location
+     * @author Tyler Vovan
      */
     void newNote(); 
 
@@ -133,16 +144,19 @@ public:
      * @param newData The text to store in the note.
      * @throws invalid_argument If the name is invalid or already used in this folder.
      * @throws runtime_error If the current folder cannot be found.
+     * @author Tyler Vovan
      */
     void addNote(const string name, string newData);
     
     /**
      * Shows the text of a note in the current folder.
+     * @author Tyler Vovan
      */
     void viewNote();
 
     /**
      * Replaces the text of a note in the current folder.
+     * @author Tyler Vovan
      */
     void editNote();
     
@@ -150,12 +164,14 @@ public:
      * Searches the whole tree and prints the path of each note with a matching name.
      * Prints a message if no note matches.
      * @param name The exact name to search for.
+     * @author Tyler Vovan
      */
     void search(const string& name);
 
     /**
      * Removes a child note from the current folder, along with everything under that note.
      * Prints an error if the current folder or the child note cannot be found.
+     * @author Tyler Vovan
      */
     void remove(const string& name);
 
