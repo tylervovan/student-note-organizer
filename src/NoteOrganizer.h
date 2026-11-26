@@ -108,6 +108,17 @@ private:
     bool validName(Note& parent, const string& name);
 
     /**
+     * Helper for newNote().
+     * Adds a note with the given name and text to the current folder.
+     * @param name The name of the note to add.
+     * @param newData The text to store in the note.
+     * @throws invalid_argument If the name is invalid or already used in this folder.
+     * @throws runtime_error If the current folder cannot be found.
+     * @author Tyler Vovan
+     */
+    void newNoteHelper(const string name, string newData);
+
+    /**
      * Helper for navigation().
      */
     void navHelper(); 
@@ -136,17 +147,6 @@ public:
      * @author Tyler Vovan
      */
     void newNote(); 
-
-    /**
-     * Helper for newNote().
-     * Adds a note with the given name and text to the current folder.
-     * @param name The name of the note to add.
-     * @param newData The text to store in the note.
-     * @throws invalid_argument If the name is invalid or already used in this folder.
-     * @throws runtime_error If the current folder cannot be found.
-     * @author Tyler Vovan
-     */
-    void newNoteHelper(const string name, string newData);
     
     /**
      * Shows the text of a note in the current folder.
