@@ -12,8 +12,8 @@ private:
         string noteName; 
         string data; 
 
-        // Using vectors so multiple files can sit at the same level
-        vector <Note> children; 
+        // Each note can hold multiple child notes.
+        vector <Note> childNotes; 
     };
 
     Note root; // root is a note
@@ -23,19 +23,19 @@ private:
     /**
      * helper for moving one level down your tree. 
      * You give it the current note and the name you’re looking for. 
-     * It looks through that note’s children vector and returns a pointer to the matching child, 
-     * or nullptr if there’s no match.
+     * It looks through that note's childNotes vector and returns a pointer to the matching note,
+     * or nullptr if there's no match.
      * 
-     * @param current The note whose direct children will be searched.
-     * @param name The name of the child to look for.
-     * @return A pointer to the matching child, or nullptr if no child matches.
+     * @param current The note whose child notes will be searched.
+     * @param name The name of the child note to look for.
+     * @return A pointer to the matching note, or nullptr if there is no match.
      */
     Note* findChild(Note& current, const string& name);
 
     /**
-     * Removes a direct child. Erasing it also destroys all the notes under it.
-     * @param parent The folder that owns the child.
-     * @param name The name of the child to remove.
+     * Erases a child note from childNotes and destroys all notes under it.
+     * @param parent The folder that contains the child note.
+     * @param name The name of the child note to remove.
      */
     void destroyNote(Note& parent, const string& name);
 
@@ -69,7 +69,7 @@ public:
     NoteOrganizer(string name, string newData); // done
     
     /**
-     * The root and its child vectors handle cleanup automatically.
+     * The root and its childNotes vectors handle cleanup automatically.
      */
     ~NoteOrganizer();
 
@@ -88,8 +88,8 @@ public:
     void search(const string& name);
 
     /**
-     * Removes a named child of the current folder and all its descendants.
-     * Throws if the current folder or the named child cannot be found.
+     * Removes a child note from the current folder, along with everything under that note.
+     * Prints an error if the current folder or the child note cannot be found.
      */
     void remove(const string& name);
 

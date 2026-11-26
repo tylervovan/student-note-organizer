@@ -34,7 +34,7 @@ NoteOrganizer::~NoteOrganizer() = default;
 
 NoteOrganizer::Note* NoteOrganizer::findChild(Note& current, const string& name)
 {
-    for (Note& child : current.children)
+    for (Note& child : current.childNotes)
     {
         if (child.noteName == name)
         {
@@ -92,7 +92,7 @@ bool NoteOrganizer::validName(Note& parent, const string& name)
     }
 
     // checking for duplicates
-    for (Note& child : parent.children)
+    for (Note& child : parent.childNotes)
     {
         if (child.noteName == name)
         {
@@ -159,7 +159,7 @@ void NoteOrganizer::newNote(const string name, string newData)
         throw invalid_argument("A note named '" + name + "' already exists here.");
     }
 
-    current.children.push_back({move(name), move(newData), {}});
+    current.childNotes.push_back({move(name), move(newData), {}});
 }
 
 // recursive O(n) search
@@ -183,11 +183,11 @@ void NoteOrganizer::remove(const string& name)
 
 void NoteOrganizer::destroyNote(Note& parent, const string& name)
 {
-    for (int i = 0; i < parent.children.size(); i++)
+    for (int i = 0; i < parent.childNotes.size(); i++)
     {
-        if (parent.children[i].noteName == name)
+        if (parent.childNotes[i].noteName == name)
         {
-            parent.children.erase(parent.children.begin() + i);
+            parent.childNotes.erase(parent.childNotes.begin() + i);
             return;
         }
     }
