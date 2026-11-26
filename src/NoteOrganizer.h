@@ -60,7 +60,7 @@ private:
     bool searchHelper(const Note& current, const string& targetName, vector<string>& path) const;
 
     /**
-     * Helper for newNote(), newNoteHelper(), lookUpNote(), and remove().
+     * Helper for newNote(), newNoteHelper(), lookUpNote(), remove(), and navHelper().
      * Follows currentPath from the root. Throws if a folder on the path is missing.
      * @return A reference to the current folder, or the root when the path is empty.
      * @author Tyler Vovan
@@ -68,7 +68,7 @@ private:
     Note& currentFolder();
 
     /**
-     * Helper for viewNote() and editNote().
+     * Helper for viewNote(), editNote(), and navHelper().
      * Asks for a note name and looks it up in the current folder.
      * @return A pointer to the note, or nullptr if input ends or there is no match.
      * @author Tyler Vovan
@@ -120,8 +120,10 @@ private:
 
     /**
      * Helper for navigation().
+     * Runs the selected menu action.
+     * @param choice The menu option entered by the user.
      */
-    void navHelper(); 
+    void navHelper(char choice);
 
 public:
     /**
@@ -176,6 +178,8 @@ public:
      */
     void remove(const string& name);
 
-    // Navigation starter 
+    /**
+     * Shows the current path and runs the menu until the user quits.
+     */
     void navigation();
 };
