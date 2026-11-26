@@ -5,4 +5,5 @@ add_executable(student-note-organizer
     src/main.cpp
     src/NoteOrganizer.cpp
 )
+target_compile_features(student-note-organizer PRIVATE cxx_std_17)
 

@@ -1,12 +1,9 @@
 /*
- Name: Tyler Vovan
+ Names: Tyler Vovan
  Course: CMPR-131 - Fall 2026
  Date: Nov 25, 2026
  Assignment: Group Project
  Project Title: Note Organizer
-
- Collaboration:
- Arron, Dmytry
 
  Resources/AI Tools Used:
  Tyler:
@@ -16,20 +13,19 @@
 */
 
 #include "NoteOrganizer.h"
+#include <iostream>
 #include <stdexcept>
 #include <utility>
 
-// default constructor
 NoteOrganizer::NoteOrganizer() : root{"Default Note", "NOTHING IN HERE!!!", {}}
 {
 }
 
-// overloaded constructor
 NoteOrganizer::NoteOrganizer(string name, string newData) : root{name, newData, {}}
 {
 }
 
-NoteOrganizer::~NoteOrganizer() = default;
+NoteOrganizer::~NoteOrganizer() = default; // default works here since its just vectors and struct. 
 
 NoteOrganizer::Note* NoteOrganizer::findChild(Note& current, const string& name)
 {
@@ -57,13 +53,14 @@ NoteOrganizer::Note& NoteOrganizer::currentFolder()
     return *current;
 }
 
-string NoteOrganizer::filePathHelper(string filePath)
+bool NoteOrganizer::validName(Note& current, const string& name)
 {
-    return filePath + "/"; 
-}
+    // 3 rules:
+    // name can't be empty
+    // first char has to be a letter
+    // cant have invalid characters
 
-bool NoteOrganizer::validName(Note& parent, const string& name)
-{
+
     // name can't be empty
     if (name.empty())
     {
@@ -95,13 +92,29 @@ bool NoteOrganizer::validName(Note& parent, const string& name)
         }
     }
 
-    return findChild(parent, name) == nullptr;
+    return findChild(current, name) == nullptr;
 }
 
+bool NoteOrganizer::askNoteData(string& data)
+{
+    string line;
+    cout << "Enter your note. Type /q on its own line to finish.\n";
+    while (getline(cin, line)) // gets whole paragraph if need be until /q + enter
+    {
+        if (line == "/q")
+        {
+            return true;
+        }
+        data += line;
+        data += '\n';
+    }
+    return false;
+}
 
-// ask for note name, then run the overloaded one
 void NoteOrganizer::newNote()
 {
+    // Read the name and text, then add the note.
+
     // Enter note name 
     string noteName;
     while (true)
@@ -119,33 +132,35 @@ void NoteOrganizer::newNote()
     }
 
     string data;
-    if (readNoteBody(data))
+    if (askNoteData(data)) // populates data
     {
         try
         {
-            newNote(std::move(noteName), std::move(data));
-            }
-            catch (const exception& e)
-            {
-                cerr << e.what() << '\n';
-            }
+            newNoteHelper(std::move(noteName), std::move(data)); // Creates the new note
+        }
+        catch (const exception& e)
+        {
+            cerr << e.what() << '\n';
+        }
     }
 }
 
-// creating a new note
-void NoteOrganizer::newNote(const string name, string newData)
+void NoteOrganizer::newNoteHelper(const string name, string newData)
 {
+    // creates the new note
+
     Note& current = currentFolder();
     if (!validName(current, name)) // check valid name
     {
         throw invalid_argument("Invalid note name.");
     }
 
-    current.childNotes.push_back({name, std::move(newData), {}});
+    current.childNotes.push_back({name, std::move(newData), {}}); // adding note to childnote vector
 }
 
 NoteOrganizer::Note* NoteOrganizer::lookUpNote()
 {
+    // gets note name, looks it up, returns a pointer to the note for viewNote and editNote to use
     string name;
     cout << "Enter note name: ";
     if (!getline(cin, name))
@@ -161,8 +176,9 @@ NoteOrganizer::Note* NoteOrganizer::lookUpNote()
     return note;
 }
 
-void NoteOrganizer::findNote()
+void NoteOrganizer::viewNote()
 {
+    // look up the note then cout the data
     Note* note = lookUpNote();
     if (note != nullptr)
     {
@@ -172,6 +188,7 @@ void NoteOrganizer::findNote()
 
 void NoteOrganizer::editNote()
 {
+    // look up the note, then edit the data if it exists
     Note* note = lookUpNote();
     if (note == nullptr)
     {
@@ -179,42 +196,52 @@ void NoteOrganizer::editNote()
     }
 
     string data;
-    if (readNoteBody(data))
+    if (askNoteData(data)) // populates data
     {
         note->data = std::move(data);
     }
 }
 
-// recursive O(n) search
 void NoteOrganizer::search(const string& targetName)
 {
+    // Game plan: Depth first search through the tree. Add each child to the path before searching it and remove it when returning.
+    // Print the path for every note with a name match.
+
     vector<string> path;
-    if (!searchTree(root, targetName, path)) // search tree is a helper
+    if (!searchHelper(root, targetName, path)) // search tree is a helper
     {
         cout << "No note named '" << targetName << "' was found.\n";
     }
 }
 
-bool NoteOrganizer::searchTree(const Note& current, const string& targetName, vector<string>& path) const
+bool NoteOrganizer::searchHelper(const Note& current, const string& targetName, vector<string>& path) const
 {
+    // private helper for search that does the actual searching 
+
     bool found = current.noteName == targetName;
     if (found) // recursion end condition
     {
-        if (path.empty())
+        // Path formation. 
+        // Example output: 
+        // {"School", "Data Structures", "Week_4"} prints /School/Data Structures/Week_4.
+        // An empty path prints / for the root.
+        if (path.empty()) 
         {
             cout << '/';
         }
-        for (const string& name : path)
+        for (const string& name : path) 
         {
             cout << '/' << name;
         }
         cout << '\n';
     }
 
-    for (const Note& child : current.childNotes) 
+    // Traverses through each child of each node, RECURSIVELY, and runs the found condition if the name matches at all
+    // Keeps track of where it is using path. 
+    for (const Note& child : current.childNotes)  
     {
         path.push_back(child.noteName); 
-        if (searchTree(child, targetName, path)) 
+        if (searchHelper(child, targetName, path)) 
         {
             found = true;
         }
@@ -225,9 +252,11 @@ bool NoteOrganizer::searchTree(const Note& current, const string& targetName, ve
 
 void NoteOrganizer::remove(const string& name)
 {
+    // chose to remove note + children of the name specified in the current folder. 
+    
     try
     {
-        destroyNote(currentFolder(), name);
+        removeHelper(currentFolder(), name);
     }
     catch(const exception& e)
     {
@@ -235,13 +264,16 @@ void NoteOrganizer::remove(const string& name)
     }
 }
 
-void NoteOrganizer::destroyNote(Note& parent, const string& name)
+void NoteOrganizer::removeHelper(Note& current, const string& name)
 {
-    for (int i = 0; i < parent.childNotes.size(); i++)
+    // This doesn't need recursion since C++ handles the destruction using erase. 
+    // Erasing each childnode of the name. If no name, just throw invalid arguement. 
+    
+    for (int i = 0; i < current.childNotes.size(); i++) 
     {
-        if (parent.childNotes[i].noteName == name)
+        if (current.childNotes[i].noteName == name)
         {
-            parent.childNotes.erase(parent.childNotes.begin() + i);
+            current.childNotes.erase(current.childNotes.begin() + i);
             return;
         }
     }
@@ -250,9 +282,9 @@ void NoteOrganizer::destroyNote(Note& parent, const string& name)
 }
 
 
-// Navigation starter 
 void NoteOrganizer::navigation()
 {
+    // Navigation starter
     // menu
     cout << endl; // TODO
 
@@ -264,10 +296,4 @@ void NoteOrganizer::navHelper()
     // switch statement for controls;
 }
 
-/**
- *  Save notes into a single folder of choosing
- */ 
-void NoteOrganizer::saveAllNotes()
-{
-    // TODO
-}
+// POTENTIAL to save into a filesystem, maybe implement below. 

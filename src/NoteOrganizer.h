@@ -57,10 +57,10 @@ private:
      * @return True if current or any of its descendants match, false otherwise.
      * @author Tyler Vovan
      */
-    bool searchTree(const Note& current, const string& targetName, vector<string>& path) const;
+    bool searchHelper(const Note& current, const string& targetName, vector<string>& path) const;
 
     /**
-     * Helper for newNote(), addNote(), lookUpNote(), and remove().
+     * Helper for newNote(), newNoteHelper(), lookUpNote(), and remove().
      * Follows currentPath from the root. Throws if a folder on the path is missing.
      * @return A reference to the current folder, or the root when the path is empty.
      * @author Tyler Vovan
@@ -77,12 +77,12 @@ private:
 
     /**
      * Helper for newNote() and editNote().
-     * Reads one line at a time and keeps blank lines.
+     * Gets whole paragraph until user types /q + enter for data
      * @param data The string to append the note text to.
      * @return True when the user types /q on its own line, false if input ends first.
      * @author Tyler Vovan
      */
-    bool readNoteBody(string& data);
+    bool askNoteData(string& data);
 
     /**
      * Helper for remove().
@@ -91,11 +91,11 @@ private:
      * @param name The name of the child note to remove.
      * @author Tyler Vovan
      */
-    void destroyNote(Note& parent, const string& name);
+    void removeHelper(Note& parent, const string& name);
 
 
     /**
-     * Helper for newNote() and addNote().
+     * Helper for newNote(). 
      * Check for empty name
      * Checks that a name starts with a letter and contains no forbidden characters.
      * Check for duplicate names in the parent folder before inserting a note.
@@ -117,13 +117,13 @@ public:
      * constructor
      * @author Tyler Vovan
      */
-    NoteOrganizer(); // done
+    NoteOrganizer(); 
 
     /**
      * overloaded constructor, root has data. 
      * @author Tyler Vovan
      */
-    NoteOrganizer(string name, string newData); // done
+    NoteOrganizer(string name, string newData); 
     
     /**
      * The root and its childNotes vectors handle cleanup automatically.
@@ -146,7 +146,7 @@ public:
      * @throws runtime_error If the current folder cannot be found.
      * @author Tyler Vovan
      */
-    void addNote(const string name, string newData);
+    void newNoteHelper(const string name, string newData);
     
     /**
      * Shows the text of a note in the current folder.
@@ -171,6 +171,7 @@ public:
     /**
      * Removes a child note from the current folder, along with everything under that note.
      * Prints an error if the current folder or the child note cannot be found.
+     * @param name Note name to remove
      * @author Tyler Vovan
      */
     void remove(const string& name);
