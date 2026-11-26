@@ -33,6 +33,19 @@ private:
     Note* findChild(Note& current, const string& name);
 
     /**
+     * Checks this note, then searches its child notes and prints the path for every match.
+     * Adds each child note's name to the path before searching it and takes it off on return.
+     * @param current The note being checked.
+     * @param targetName The exact name to look for.
+     * @param path The names from just below the root through current. Empty at the root.
+     * @return True if current or any of its descendants match, false otherwise.
+     */
+    bool searchTree(const Note& current, const string& targetName, vector<string>& path) const;
+
+    Note& currentFolder();
+
+    /**
+     * Helper for remove
      * Erases a child note from childNotes and destroys all notes under it.
      * @param parent The folder that contains the child note.
      * @param name The name of the child note to remove.
@@ -49,6 +62,11 @@ private:
      * @return True if string name is valid, false otherwise
      */
     bool validName(Note& parent, const string& name);
+
+    /**
+     * 
+     */
+    void navHelper(); 
 
     /**
      * 
@@ -92,8 +110,6 @@ public:
      * Prints an error if the current folder or the child note cannot be found.
      */
     void remove(const string& name);
-
-    void printAllNotes();
 
     // Navigation starter 
     void navigation();

@@ -9,14 +9,13 @@
  Arron, Dmytry
 
  Resources/AI Tools Used:
- Canvas class modules
- ChatGPT: 
-    understanding vector library
-        learned default constructor will delete the vector just fine 
+ Tyler:
+    ChatGPT: 
+        understanding vector library
+            learned default constructor will delete the vector just fine 
 */
 
 #include "NoteOrganizer.h"
-#include <cctype>
 #include <stdexcept>
 #include <utility>
 
@@ -70,10 +69,11 @@ bool NoteOrganizer::validName(Note& parent, const string& name)
     {
         return false;
     }
-
+    
     // first char has to be a letter
     char firstChar = name.front();
-    if (!(firstChar >= 'A' && firstChar <= 'Z') || (firstChar >= 'a' && firstChar <= 'z'))
+    bool startsWithLetter = (firstChar >= 'A' && firstChar <= 'Z') || (firstChar >= 'a' && firstChar <= 'z');
+    if (!startsWithLetter)
     {
         return false;
     }
@@ -82,6 +82,10 @@ bool NoteOrganizer::validName(Note& parent, const string& name)
     string invalidChars = "\\/:*?\"<>|"; 
     for (char ch : name)
     {
+        if (ch >= '\0' && ch < ' ') // \0 is null character
+        {
+            return false;
+        }
         for (char invalid : invalidChars)
         {
             if (ch == invalid)
@@ -91,15 +95,7 @@ bool NoteOrganizer::validName(Note& parent, const string& name)
         }
     }
 
-    // checking for duplicates
-    for (Note& child : parent.childNotes)
-    {
-        if (child.noteName == name)
-        {
-            return false; 
-        }
-    }
-    return true;
+    return findChild(parent, name) == nullptr;
 }
 
 
@@ -119,29 +115,20 @@ void NoteOrganizer::newNote()
         {
             break;
         }
-        cerr << "Invalid note name. Start with a letter and avoid forbidden characters.\n";
+        cerr << "Use a unique note name that starts with a letter and avoids forbidden characters.\n";
     }
 
-    // Enter note
     string data;
-    string line;
-    cout << "Enter your note. Type /q on its own line to finish.\n";
-    while (getline(cin, line)) // keeps going until "/q" + newLine
+    if (readNoteBody(data))
     {
-        if (line == "/q")
+        try
         {
-            try
-            {
-                newNote(move(noteName), move(data)); // note move writes to the param. 
+            newNote(std::move(noteName), std::move(data));
             }
             catch (const exception& e)
             {
                 cerr << e.what() << '\n';
             }
-            return;
-        }
-        data += line;
-        data += '\n';
     }
 }
 
@@ -154,19 +141,86 @@ void NoteOrganizer::newNote(const string name, string newData)
         throw invalid_argument("Invalid note name.");
     }
 
-    if (findChild(current, name) != nullptr)
+    current.childNotes.push_back({name, std::move(newData), {}});
+}
+
+NoteOrganizer::Note* NoteOrganizer::lookUpNote()
+{
+    string name;
+    cout << "Enter note name: ";
+    if (!getline(cin, name))
     {
-        throw invalid_argument("A note named '" + name + "' already exists here.");
+        return nullptr;
     }
 
-    current.childNotes.push_back({move(name), move(newData), {}});
+    Note* note = findChild(currentFolder(), name);
+    if (note == nullptr)
+    {
+        cerr << "No note named '" << name << "' in the current folder.\n";
+    }
+    return note;
+}
+
+void NoteOrganizer::findNote()
+{
+    Note* note = lookUpNote();
+    if (note != nullptr)
+    {
+        cout << note->data << '\n';
+    }
+}
+
+void NoteOrganizer::editNote()
+{
+    Note* note = lookUpNote();
+    if (note == nullptr)
+    {
+        return;
+    }
+
+    string data;
+    if (readNoteBody(data))
+    {
+        note->data = std::move(data);
+    }
 }
 
 // recursive O(n) search
-void NoteOrganizer::search(const string& name)
+void NoteOrganizer::search(const string& targetName)
 {
-    // uses findchild and returns file location in string of child
-    return false;
+    vector<string> path;
+    if (!searchTree(root, targetName, path)) // search tree is a helper
+    {
+        cout << "No note named '" << targetName << "' was found.\n";
+    }
+}
+
+bool NoteOrganizer::searchTree(const Note& current, const string& targetName, vector<string>& path) const
+{
+    bool found = current.noteName == targetName;
+    if (found) // recursion end condition
+    {
+        if (path.empty())
+        {
+            cout << '/';
+        }
+        for (const string& name : path)
+        {
+            cout << '/' << name;
+        }
+        cout << '\n';
+    }
+
+    for (const Note& child : current.childNotes) 
+    {
+        path.push_back(child.noteName); 
+        if (searchTree(child, targetName, path)) 
+        {
+            found = true;
+        }
+        path.pop_back();
+    }
+    return found;
 }
 
 void NoteOrganizer::remove(const string& name)
@@ -196,15 +250,18 @@ void NoteOrganizer::destroyNote(Note& parent, const string& name)
 }
 
 
-void NoteOrganizer::printAllNotes()
-{
-    // TODO
-}
-
 // Navigation starter 
 void NoteOrganizer::navigation()
 {
-    // TODO
+    // menu
+    cout << endl; // TODO
+
+    // navigation helper
+}
+
+void NoteOrganizer::navHelper()
+{
+    // switch statement for controls;
 }
 
 /**
