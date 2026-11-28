@@ -291,7 +291,7 @@ void NoteOrganizer::navigation()
     // navigation helper
 }
 
-void NoteOrganizer::navHelper()
+void NoteOrganizer::navHelper(char choice)
 {
     // switch statement for controls;
 }
