@@ -282,18 +282,200 @@ void NoteOrganizer::removeHelper(Note& current, const string& name)
 }
 
 
+// Starts the text-based menu that the user interacts with.
 void NoteOrganizer::navigation()
 {
-    // Navigation starter
-    // menu
-    cout << endl; // TODO
+    // Stores the complete menu option typed by the user.
+    string choice;
 
-    // navigation helper
+    // Repeats the menu until the user chooses 0 or input ends.
+    while (true)
+    {
+        // Begins the current-location display.
+        cout << "\nCurrent folder ";
+
+        // An empty path means the user is at the root, or starting, folder.
+        if (currentPath.empty())
+        {
+            // Displays only a slash for the root folder.
+            cout << "/";
+        }
+
+        // Goes through every folder name in the user's current path.
+        for (const string& name : currentPath)
+        {
+            // Adds each folder name to the displayed path.
+            cout << "/" << name;
+        }
+
+        // Displays the available menu options.
+        cout << "\n1. List notes   2. Open note   3. Go back\n"
+             << "4. New note     5. View note   6. Edit note\n"
+             << "7. Search       8. Remove      0. Quit\n"
+             << "Choose an option: ";
+
+        // Reads the user's whole answer, including any spaces.
+        // If input ends or the answer is 0, the menu closes.
+        if (!getline(cin, choice) || choice == "0")
+        {
+            // This is where the group could save everything before quitting.
+            // saveToFiles();
+
+            // Leaves navigation() and returns to main().
+            return;
+        }
+
+        // A valid menu answer must contain exactly one character.
+        if (choice.size() == 1)
+        {
+            // Sends that character to the function that performs the action.
+            navHelper(choice.front());
+        }
+        else
+        {
+            // Handles answers such as "10" or "hello".
+            cerr << "Choose a number from 0 to 8.\n";
+        }
+    }
 }
 
+// Performs the action connected to the user's menu choice.
 void NoteOrganizer::navHelper(char choice)
 {
-    // switch statement for controls;
+    // Selects the matching case based on the entered character.
+    switch (choice)
+    {
+        // Option 1 lists every child note in the current folder.
+        case '1':
+        {
+            // Gets the note that represents the current folder.
+            const Note& folder = currentFolder();
+
+            // Checks whether this folder contains any child notes.
+            if (folder.childNotes.empty())
+            {
+                // Explains why no note names will be displayed.
+                cout << "No notes in this folder.\n";
+            }
+
+            // Visits each child note one at a time.
+            for (const Note& note : folder.childNotes)
+            {
+                // Displays the current child note's name.
+                cout << note.noteName << '\n';
+            }
+
+            // Ends option 1 and returns to the menu.
+            break;
+        }
+
+        // Option 2 opens a note so it becomes the current folder.
+        case '2':
+        {
+            // Asks for a name and finds the matching note.
+            // The pointer gives us access to that note's location.
+            Note* note = lookUpNote();
+
+            // nullptr means no matching note was found.
+            if (note != nullptr)
+            {
+                // Adds the opened note's name to the current path.
+                currentPath.push_back(note->noteName);
+            }
+
+            // Ends option 2 and returns to the menu.
+            break;
+        }
+
+        // Option 3 moves back to the previous folder.
+        case '3':
+        {
+            // The user cannot go back when already at the root.
+            if (currentPath.empty())
+            {
+                cout << "Already at the root.\n";
+            }
+            else
+            {
+                // Removes the last folder name, moving back one level.
+                currentPath.pop_back();
+            }
+
+            // Ends option 3 and returns to the menu.
+            break;
+        }
+
+        // Option 4 creates a new child note in the current folder.
+        case '4':
+        {
+            // Uses Tyler's existing function to read and add the note.
+            newNote();
+
+            // The group could add a file-saving call here later.
+            // saveToFiles();
+
+            break;
+        }
+
+        // Option 5 displays the text stored inside a note.
+        case '5':
+        {
+            // Uses the existing function to find and print the note.
+            viewNote();
+            break;
+        }
+
+        // Option 6 replaces the text inside an existing note.
+        case '6':
+        {
+            // Uses the existing function to find and edit the note.
+            editNote();
+
+            // The group could save the edited text here later.
+            // saveToFiles();
+
+            break;
+        }
+
+        // Options 7 and 8 both need a note name before running.
+        case '7':
+        case '8':
+        {
+            // Stores the name that the user wants to search for or remove.
+            string name;
+
+            // Asks the user for that name.
+            cout << "Enter note name: ";
+
+            // Reads the complete name, including spaces.
+            if (getline(cin, name))
+            {
+                // Option 7 searches the entire tree for matching names.
+                if (choice == '7')
+                {
+                    search(name);
+                }
+                else
+                {
+                    // Option 8 removes the matching child note.
+                    remove(name);
+
+                    // The group could save the removal here later.
+                    // saveToFiles();
+                }
+            }
+
+            break;
+        }
+
+        // Runs when the single character is not a valid menu option.
+        default:
+        {
+            cerr << "Choose a number from 0 to 8.\n";
+            break;
+        }
+    }
 }
+
 
 // POTENTIAL to save into a filesystem, maybe implement below. 
