@@ -15,11 +15,6 @@
 #include "NoteOrganizer.h"
 #include <iostream>
 #include <stdexcept>
-#include <utility>
-#include <algorithm>
-#include <filesystem>
-#include <fstream>
-#include <iterator>
 
 NoteOrganizer::NoteOrganizer() : root{"Default Note", "NOTHING IN HERE!!!", {}}
 {
@@ -140,7 +135,7 @@ void NoteOrganizer::newNote()
     {
         try
         {
-            newNoteHelper(std::move(noteName), std::move(data)); // Creates the new note
+            newNoteHelper(noteName, data); // Creates the new note
         }
         catch (const exception& e)
         {
@@ -159,7 +154,7 @@ void NoteOrganizer::newNoteHelper(const string name, string newData)
         throw invalid_argument("Invalid note name.");
     }
 
-    current.childNotes.push_back({name, std::move(newData), {}}); // adding note to childnote vector
+    current.childNotes.push_back({name, newData, {}}); // adding note to childnote vector
 }
 
 NoteOrganizer::Note* NoteOrganizer::lookUpNote()
@@ -202,7 +197,7 @@ void NoteOrganizer::editNote()
     string data;
     if (askNoteData(data)) // populates data
     {
-        note->data = std::move(data);
+        note->data = data;
     }
 }
 
