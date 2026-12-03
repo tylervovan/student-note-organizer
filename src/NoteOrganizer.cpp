@@ -315,7 +315,8 @@ void NoteOrganizer::navigation()
         // Displays the available menu options.
         cout << "\n1. List notes   2. Open note   3. Go back\n"
              << "4. New note     5. View note   6. Edit note\n"
-             << "7. Search       8. Remove      0. Quit\n"
+             << "7. Search       8. Remove      9. Save all\n"
+             << "0. Quit\n"
              << "Choose an option: ";
 
         // Reads the user's whole answer, including any spaces.
@@ -338,7 +339,7 @@ void NoteOrganizer::navigation()
         else
         {
             // Handles answers such as "10" or "hello".
-            cerr << "Choose a number from 0 to 8.\n";
+            cerr << "Choose a number from 0 to 9.\n";
         }
     }
 }
@@ -472,17 +473,33 @@ void NoteOrganizer::navHelper(char choice)
             break;
         }
 
+        case '9':
+        {
+            saveAll();
+            break;
+        }
+
         // Runs when the single character is not a valid menu option.
         default:
         {
-            cerr << "Choose a number from 0 to 8.\n";
+            cerr << "Choose a number from 0 to 9.\n";
             break;
         }
     }
 }
-
-
 // POTENTIAL to save into a filesystem, maybe implement below. 
+
+void NoteOrganizer::saveAll()
+{
+    saveAllHelper();
+}
+
+void NoteOrganizer::saveAllHelper()
+{
+    // TODO (Dmytro): sync root tree to notes/ on disk; delete files not in the tree.
+    cout << "Save all is not implemented yet.\n";
+}
+
 
 // ============================================================
 // FileStorage - saves notes as real .txt files on disk
@@ -496,123 +513,125 @@ void NoteOrganizer::navHelper(char choice)
 //   #include <string>
 //   #include <vector>
 // ============================================================
-namespace fs = std::filesystem;
-
-class FileStorage {
-private:
-    fs::path root;  // every folder and note lives inside this folder
-
-    // Folder path must be relative to root and must not have "." or "..".
-    bool validFolder(const std::string& folder) const {
-        fs::path path(folder);
-        if (path.is_absolute()) return false;
-        for (const auto& part : path)
-            if (part == "." || part == "..") return false;
-        return true;
-    }
-
-    // Note name must be one plain name (no slashes).
-    bool validName(const std::string& name) const {
-        return !name.empty() && name != "." && name != ".." &&
-               name.find('/') == std::string::npos &&
-               name.find('\\') == std::string::npos;
-    }
-
-public:
-    FileStorage(const std::string& rootFolder) : root(rootFolder) {
-        fs::create_directories(root);
-    }
-
-    // All functions return false if the action cannot be done.
-    // Folder paths are relative to root. An empty folder means root itself.
-
-    bool createFolder(const std::string& folder) {
-        if (folder.empty() || !validFolder(folder)) return false;
-        try { return fs::create_directory(root / folder); }
-        catch (const fs::filesystem_error&) { return false; }
-    }
-
-    // deleteContents = true also deletes the notes and folders inside.
-    bool deleteFolder(const std::string& folder, bool deleteContents = false) {
-        if (folder.empty() || !validFolder(folder)) return false;
-        try {
-            fs::path path = root / folder;
-            if (!fs::is_directory(path)) return false;
-            if (deleteContents) return fs::remove_all(path) > 0;
-            return fs::is_empty(path) && fs::remove(path);  // only if empty
-        } catch (const fs::filesystem_error&) { return false; }
-    }
-
-    // edit = true changes an existing note. Otherwise a new note is made.
-    bool saveNote(const std::string& folder, const std::string& name,
-                  const std::string& text, bool edit = false) {
-        if (!validFolder(folder) || !validName(name)) return false;
-        try {
-            fs::path file = root / folder / (name + ".txt");
-            if (!fs::is_directory(root / folder)) return false;
-            if (edit != fs::is_regular_file(file)) return false;
-            // (edit needs an existing note, new note needs a free name)
-            std::ofstream output(file);
-            output << text;
-            output.close();
-            return !output.fail();
-        } catch (const fs::filesystem_error&) { return false; }
-    }
-
-    // Easy "save to file": makes the folder if needed, then creates the
-    // note or replaces its text.
-    bool saveToFile(const std::string& folder, const std::string& name,
-                    const std::string& text) {
-        if (!validFolder(folder) || !validName(name)) return false;
-        try {
-            fs::create_directories(root / folder);
-            bool exists = fs::is_regular_file(root / folder / (name + ".txt"));
-            return saveNote(folder, name, text, exists);
-        } catch (const fs::filesystem_error&) { return false; }
-    }
-
-    bool readNote(const std::string& folder, const std::string& name,
-                  std::string& text) const {
-        if (!validFolder(folder) || !validName(name)) return false;
-        try {
-            fs::path file = root / folder / (name + ".txt");
-            if (!fs::is_regular_file(file)) return false;
-            std::ifstream input(file);
-            if (!input) return false;
-            text.assign(std::istreambuf_iterator<char>(input),
-                        std::istreambuf_iterator<char>());
-            return true;
-        } catch (const fs::filesystem_error&) { return false; }
-    }
-
-    bool deleteNote(const std::string& folder, const std::string& name) {
-        if (!validFolder(folder) || !validName(name)) return false;
-        try {
-            fs::path file = root / folder / (name + ".txt");
-            return fs::is_regular_file(file) && fs::remove(file);
-        } catch (const fs::filesystem_error&) { return false; }
-    }
-
-    // Gives two lists: folder names and note names, both sorted A to Z.
-    bool listFolder(const std::string& folder, std::vector<std::string>& folders,
-                    std::vector<std::string>& notes) const {
-        if (!validFolder(folder)) return false;
-        try {
-            fs::path directory = root / folder;
-            if (!fs::is_directory(directory)) return false;
-            folders.clear();
-            notes.clear();
-            for (const auto& entry : fs::directory_iterator(directory)) {
-                if (entry.is_directory())
-                    folders.push_back(entry.path().filename().string());
-                else if (entry.is_regular_file() && entry.path().extension() == ".txt")
-                    notes.push_back(entry.path().stem().string());
-            }
-            // directory_iterator order is not always the same, so sort.
-            std::sort(folders.begin(), folders.end());
-            std::sort(notes.begin(), notes.end());
-            return true;
-        } catch (const fs::filesystem_error&) { return false; }
-    }
-};
+//
+//namespace fs = std::filesystem;
+//
+//class FileStorage {
+//private:
+//    fs::path root;  // every folder and note lives inside this folder
+//
+//    // Folder path must be relative to root and must not have "." or "..".
+//    bool validFolder(const std::string& folder) const {
+//        fs::path path(folder);
+//        if (path.is_absolute()) return false;
+//        for (const auto& part : path)
+//            if (part == "." || part == "..") return false;
+//        return true;
+//    }
+//
+//    // Note name must be one plain name (no slashes).
+//    bool validName(const std::string& name) const {
+//        return !name.empty() && name != "." && name != ".." &&
+//               name.find('/') == std::string::npos &&
+//               name.find('\\') == std::string::npos;
+//    }
+//
+//public:
+//    FileStorage(const std::string& rootFolder) : root(rootFolder) {
+//        fs::create_directories(root);
+//    }
+//
+//    // All functions return false if the action cannot be done.
+//    // Folder paths are relative to root. An empty folder means root itself.
+//
+//    bool createFolder(const std::string& folder) {
+//        if (folder.empty() || !validFolder(folder)) return false;
+//        try { return fs::create_directory(root / folder); }
+//        catch (const fs::filesystem_error&) { return false; }
+//    }
+//
+//    // deleteContents = true also deletes the notes and folders inside.
+//    bool deleteFolder(const std::string& folder, bool deleteContents = false) {
+//        if (folder.empty() || !validFolder(folder)) return false;
+//        try {
+//            fs::path path = root / folder;
+//            if (!fs::is_directory(path)) return false;
+//            if (deleteContents) return fs::remove_all(path) > 0;
+//            return fs::is_empty(path) && fs::remove(path);  // only if empty
+//        } catch (const fs::filesystem_error&) { return false; }
+//    }
+//
+//    // edit = true changes an existing note. Otherwise a new note is made.
+//    bool saveNote(const std::string& folder, const std::string& name,
+//                  const std::string& text, bool edit = false) {
+//        if (!validFolder(folder) || !validName(name)) return false;
+//        try {
+//            fs::path file = root / folder / (name + ".txt");
+//            if (!fs::is_directory(root / folder)) return false;
+//            if (edit != fs::is_regular_file(file)) return false;
+//            // (edit needs an existing note, new note needs a free name)
+//            std::ofstream output(file);
+//            output << text;
+//            output.close();
+//            return !output.fail();
+//        } catch (const fs::filesystem_error&) { return false; }
+//    }
+//
+//    // Easy "save to file": makes the folder if needed, then creates the
+//    // note or replaces its text.
+//    bool saveToFile(const std::string& folder, const std::string& name,
+//                    const std::string& text) {
+//        if (!validFolder(folder) || !validName(name)) return false;
+//        try {
+//            fs::create_directories(root / folder);
+//            bool exists = fs::is_regular_file(root / folder / (name + ".txt"));
+//            return saveNote(folder, name, text, exists);
+//        } catch (const fs::filesystem_error&) { return false; }
+//    }
+//
+//    bool readNote(const std::string& folder, const std::string& name,
+//                  std::string& text) const {
+//        if (!validFolder(folder) || !validName(name)) return false;
+//        try {
+//            fs::path file = root / folder / (name + ".txt");
+//            if (!fs::is_regular_file(file)) return false;
+//            std::ifstream input(file);
+//            if (!input) return false;
+//            text.assign(std::istreambuf_iterator<char>(input),
+//                        std::istreambuf_iterator<char>());
+//            return true;
+//        } catch (const fs::filesystem_error&) { return false; }
+//    }
+//
+//    bool deleteNote(const std::string& folder, const std::string& name) {
+//        if (!validFolder(folder) || !validName(name)) return false;
+//        try {
+//            fs::path file = root / folder / (name + ".txt");
+//            return fs::is_regular_file(file) && fs::remove(file);
+//        } catch (const fs::filesystem_error&) { return false; }
+//    }
+//
+//    // Gives two lists: folder names and note names, both sorted A to Z.
+//    bool listFolder(const std::string& folder, std::vector<std::string>& folders,
+//                    std::vector<std::string>& notes) const {
+//        if (!validFolder(folder)) return false;
+//        try {
+//            fs::path directory = root / folder;
+//            if (!fs::is_directory(directory)) return false;
+//            folders.clear();
+//            notes.clear();
+//            for (const auto& entry : fs::directory_iterator(directory)) {
+//                if (entry.is_directory())
+//                    folders.push_back(entry.path().filename().string());
+//                else if (entry.is_regular_file() && entry.path().extension() == ".txt")
+//                    notes.push_back(entry.path().stem().string());
+//            }
+//            // directory_iterator order is not always the same, so sort.
+//            std::sort(folders.begin(), folders.end());
+//            std::sort(notes.begin(), notes.end());
+//            return true;
+//        } catch (const fs::filesystem_error&) { return false; }
+//    }
+//};
+//
 // ================= end of FileStorage =======================

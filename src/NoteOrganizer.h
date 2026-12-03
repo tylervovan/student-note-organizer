@@ -126,6 +126,13 @@ private:
      */
     void navHelper(char choice);
 
+    /**
+     * Helper for saveAll().
+     * Writes the in-memory tree to the notes/ folder and removes stale files on disk.
+     * @author Dmytro Vorobiov
+     */
+    void saveAllHelper();
+
 public:
     /**
      * constructor
@@ -178,6 +185,12 @@ public:
      * @author Tyler Vovan
      */
     void remove(const string& name);
+
+    /**
+     * Saves every note in memory to the notes/ folder (menu option 9).
+     * @author Dmytro Vorobiov
+     */
+    void saveAll();
 
     /**
      * Shows the current path and runs the menu until the user quits.
