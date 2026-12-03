@@ -122,6 +122,7 @@ private:
      * Helper for navigation().
      * Runs the selected menu action.
      * @param choice The menu option entered by the user.
+     * @author Arron Shen
      */
     void navHelper(char choice);
 
@@ -180,6 +181,7 @@ public:
 
     /**
      * Shows the current path and runs the menu until the user quits.
+     * @author Arron Shen
      */
     void navigation();
 };
