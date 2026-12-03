@@ -218,7 +218,7 @@ bool NoteOrganizer::searchHelper(const Note& current, const string& targetName, 
     // private helper for search that does the actual searching 
 
     bool found = current.noteName == targetName;
-    if (found) // recursion end condition
+    if (found) // prints the path when the current node matches. Not a end condition
     {
         // Path formation. 
         // Example output: 
@@ -235,14 +235,14 @@ bool NoteOrganizer::searchHelper(const Note& current, const string& targetName, 
         cout << '\n';
     }
 
-    // Traverses through each child of each node, RECURSIVELY, and runs the found condition if the name matches at all
+    // Traverses through each child of each node, RECURSIVELY. 
     // Keeps track of where it is using path. 
     for (const Note& child : current.childNotes)  
     {
         path.push_back(child.noteName); 
         if (searchHelper(child, targetName, path)) 
         {
-            found = true;
+            found = true; // found will stay flagged as true once its true once
         }
         path.pop_back();
     }
