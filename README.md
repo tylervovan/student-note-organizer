@@ -2,7 +2,7 @@
 
 Student note organizer project for Data Structures Class
 
-Authors: Tyler Vovan, Arron Shen
+Authors: Tyler Vovan, Arron Shen, Dmytro Vorobiov
 
 ## Build and run
 
